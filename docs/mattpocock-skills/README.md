@@ -12,3 +12,8 @@ Run `bash scripts/check-mattpocock-skills.sh` from the repo root. The same check
 4. Run the check again. It compares upstream revisions only, so verify local copies separately.
 
 The engineering skills now use `GLOSSARY.md` for domain terms. Existing project documents are left in place.
+
+## Local changes to retain
+
+- The PR skill gives each repository's required headings and evidence format priority over the fallback template.
+- The wizard stops before replacing an environment file if filtering existing entries fails. A successful filter with no remaining entries is valid.

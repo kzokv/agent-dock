@@ -153,7 +153,13 @@ write_env() {
   local key="$1" value="$2" tmp sq="'\\''"
   [[ -e "$ENV_FILE" ]] || (umask 077 && : > "$ENV_FILE")
   tmp=$(mktemp)
-  grep -vE "^${key}=" "$ENV_FILE" > "$tmp" || true
+  local status=0
+  grep -vE "^${key}=" "$ENV_FILE" > "$tmp" || status=$?
+  # Status 1 means no lines remain after filtering out the old key.
+  if (( status > 1 )); then
+    rm -f "$tmp"
+    return "$status"
+  fi
   printf "%s='%s'\n" "$key" "${value//\'/$sq}" >> "$tmp"
   cat "$tmp" > "$ENV_FILE"
   rm -f "$tmp"

@@ -9,7 +9,9 @@ metadata:
     url: "https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md"
 ---
 
-Use this template for writing the PR body:
+Follow the target repository's PR template and merge rules first. Keep its required headings and testing evidence format. Fit the summary, evidence and rollback guidance below into the corresponding sections.
+
+When the repository has no required format, use this template:
 
 ```markdown
 ## Summary
