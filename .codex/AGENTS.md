@@ -26,6 +26,7 @@ per-tool notes), read `~/.codex/MANIFEST.md`. Provenance pointer: `~/.codex/ORIG
 - Reuse apps and plugins already configured in the Codex app. Discover their tools before checking standalone CLI MCP configuration; these are separate connection paths.
 - Missing CLI MCP entries, empty MCP resource lists, deferred tools, and new sessions do not establish that an app is disconnected. Try a relevant read-only app tool first.
 - Ask to reconnect only after an explicit authentication or disconnected-account error from that app. Handle permissions, invalid inputs, missing data, and transient failures without restarting OAuth setup.
+- Linear has two distinct app connectors: `Linear` (`mcp__codex_apps__linear_…`, excluding `linear_mcp_…`) and `Linear MCP` (`mcp__codex_apps__linear_mcp_…`). Prefer the `Linear` plugin. When its tools are available, do not probe or use `Linear MCP` unless the user explicitly requests that connector; even a diagnostic call to it can display a reconnect card. An authentication error from `Linear MCP` does not invalidate the separate `Linear` connection.
 
 ## On-Demand References
 

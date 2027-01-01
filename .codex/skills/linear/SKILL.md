@@ -21,10 +21,10 @@ This skill provides a structured workflow for managing issues, projects & team w
 
 ### Step 0: Discover and reuse the existing connection
 
-1. Discover available Linear tools, including deferred tools. Codex app tools may use names such as `mcp__codex_apps__linear_*` or `mcp__codex_apps__linear_mcp_*`; standalone tools may use `mcp__linear__*`. Use the tools and schemas actually exposed in this session rather than assuming a fixed namespace.
-2. Use the existing app/plugin connection first. Make the read-only call needed for the task, or a current-user/team lookup when diagnosing access. A successful call establishes access; proceed with the task without asking the user to connect again.
+1. Discover available Linear tools, including deferred tools. Distinguish the `Linear` plugin (`mcp__codex_apps__linear_…`, excluding names beginning `mcp__codex_apps__linear_mcp_`) from the separate `Linear MCP` connector (`mcp__codex_apps__linear_mcp_…`) and standalone CLI tools (`mcp__linear__…`). They have independent authentication. Read the schemas actually exposed in this session.
+2. Prefer the `Linear` plugin. For access diagnosis, use `mcp__codex_apps__linear_getcurrentuser` with `select: {id: true}` when available; for tasks, use its relevant read-only tools, such as `SearchEntities` and `RetrieveEntities`. Do not probe or use the separate `Linear MCP` connector when plugin tools are available unless the user explicitly requests that connector. A call to the stale connector can itself display a reconnect card. A successful plugin call establishes access; proceed without asking the user to connect again.
 3. Do not infer disconnection from a new session, missing CLI MCP configuration, a disabled standalone server, an empty MCP resource list, or tools that have not yet been discovered. App connections and standalone CLI MCP credentials are separate.
-4. Ask the user to reconnect the existing Linear app only if its tool returns an explicit authentication or disconnected-account error. Permission errors, missing entities, invalid arguments, rate limits, and transient network failures need their corresponding remedies, not OAuth setup.
+4. If a connector returns an authentication error, first discover whether the separate `Linear` plugin can serve the task. Do not request reconnection to `Linear MCP` when the plugin works. Ask to reconnect only when the connection actually needed for the task returns an explicit authentication or disconnected-account error and no working connection can serve it. Permission errors, missing entities, invalid arguments, rate limits, and transient network failures need their corresponding remedies, not OAuth setup.
 5. If no Linear tools are exposed after discovery, report that this session cannot access the configured connection. Do not claim its credentials expired or ask the user to reinstall/reconnect without authentication evidence. If the user wants standalone CLI access instead, use the optional setup below.
 
 ### Optional: Standalone CLI MCP setup
@@ -84,7 +84,7 @@ Documentation & Collaboration: `list_documents`, `get_document`, `search_documen
 
 ## Troubleshooting
 
-- Authentication: Only an explicit authentication or disconnected-account error warrants reconnecting the affected app or logging in to the affected standalone server. Keep the two connection paths separate.
+- Authentication: Keep `Linear`, `Linear MCP`, and standalone CLI authentication separate. Prefer a working `Linear` plugin over reconnecting a stale `Linear MCP` connector. If the authorization page returns `Invalid client_id`, report a rejected OAuth client registration; do not repeat the same reconnect flow or claim that CLI login, clearing cookies, or changing local instructions repairs that registration. The registration must be repaired by the connector/provider owner or replaced through supported app controls.
 - Tool Calling Errors: Confirm the model supports multiple tool calls, provide all required fields, and split complex requests.
 - Missing Data: Verify workspace access, check for archived projects, and confirm correct team selection. Missing results alone do not imply expired credentials.
 - Performance: Remember Linear API rate limits; batch bulk operations, use specific filters, or cache frequent queries.
