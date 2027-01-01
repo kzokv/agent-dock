@@ -9,42 +9,43 @@ metadata:
 
 ## Overview
 
-This skill provides a structured workflow for managing issues, projects & team workflows in Linear. It ensures consistent integration with the Linear MCP server, which offers natural-language project management for issues, projects, documentation, and team collaboration.
+This skill provides a structured workflow for managing issues, projects & team workflows in Linear through an existing Codex app connection or a standalone Linear MCP server.
 
 ## Prerequisites
-- Linear MCP server must be connected and accessible via OAuth
-- Confirm access to the relevant Linear workspace, teams, and projects
+- Reuse the Linear plugin configured in the Codex app when available; it does not require a separate CLI MCP login.
+- Confirm access to the relevant Linear workspace, teams, and projects through available read-only tools.
 
 ## Required Workflow
 
 **Follow these steps in order. Do not skip steps.**
 
-### Step 0: Set up Linear MCP (if not already configured)
+### Step 0: Discover and reuse the existing connection
 
-If any MCP call fails because Linear MCP is not connected, pause and set it up:
+1. Discover available Linear tools, including deferred tools. Codex app tools may use names such as `mcp__codex_apps__linear_*` or `mcp__codex_apps__linear_mcp_*`; standalone tools may use `mcp__linear__*`. Use the tools and schemas actually exposed in this session rather than assuming a fixed namespace.
+2. Use the existing app/plugin connection first. Make the read-only call needed for the task, or a current-user/team lookup when diagnosing access. A successful call establishes access; proceed with the task without asking the user to connect again.
+3. Do not infer disconnection from a new session, missing CLI MCP configuration, a disabled standalone server, an empty MCP resource list, or tools that have not yet been discovered. App connections and standalone CLI MCP credentials are separate.
+4. Ask the user to reconnect the existing Linear app only if its tool returns an explicit authentication or disconnected-account error. Permission errors, missing entities, invalid arguments, rate limits, and transient network failures need their corresponding remedies, not OAuth setup.
+5. If no Linear tools are exposed after discovery, report that this session cannot access the configured connection. Do not claim its credentials expired or ask the user to reinstall/reconnect without authentication evidence. If the user wants standalone CLI access instead, use the optional setup below.
 
-1. Add the Linear MCP:
+### Optional: Standalone CLI MCP setup
+
+Use this only when the user needs a separate CLI MCP connection and no working app connection serves the task. Do not run it as routine session initialization.
+
+1. Add the standalone Linear MCP if absent:
    - `codex mcp add linear --url https://mcp.linear.app/mcp`
-2. Enable remote MCP client:
-   - Set `[features].rmcp_client = true` in `config.toml`, **or** run `codex --enable rmcp_client`
-3. Log in with OAuth:
+2. Log in with OAuth if that standalone server requires authentication:
    - `codex mcp login linear`
 
-After successful login, the user will have to restart codex. You should finish your answer and tell them so when they try again they can continue with Step 1.
-
-**Windows/WSL note:** If you see connection errors on Windows, try configuring the Linear MCP to run via WSL:
-```json
-{"mcpServers": {"linear": {"command": "wsl", "args": ["npx", "-y", "mcp-remote", "https://mcp.linear.app/sse", "--transport", "sse-only"]}}}
-```
+Follow the CLI's actual output for any reload requirement. Do not require a restart after successful app calls or enable legacy feature flags as a prerequisite.
 
 ### Step 1
 Clarify the user's goal and scope (e.g., issue triage, sprint planning, documentation audit, workload balance). Confirm team/project, priority, labels, cycle, and due dates as needed.
 
 ### Step 2
-Select the appropriate workflow (see Practical Workflows below) and identify the Linear MCP tools you will need. Confirm required identifiers (issue ID, project ID, team key) before calling tools.
+Select the appropriate workflow (see Practical Workflows below) and identify the available Linear tools you will need. Confirm required identifiers (issue ID, project ID, team key) before calling tools.
 
 ### Step 3
-Execute Linear MCP tool calls in logical batches:
+Execute Linear tool calls in logical batches:
 - Read first (list/get/search) to build context.
 - Create or update next (issues, projects, labels, comments) with all required fields.
 - For bulk operations, explain the grouping logic before applying changes.
@@ -53,6 +54,8 @@ Execute Linear MCP tool calls in logical batches:
 Summarize results, call out remaining gaps or blockers, and propose next actions (additional issues, label changes, assignments, or follow-up comments).
 
 ## Available Tools
+
+The following names describe common standalone MCP capabilities, not required tool names. Discover the connected plugin's actual tools and read their schemas; for example, an app may expose `SearchEntities`, `RetrieveEntities`, and `GetCurrentUser` instead.
 
 Issue Management: `list_issues`, `get_issue`, `create_issue`, `update_issue`, `list_my_issues`, `list_issue_statuses`, `list_issue_labels`, `create_issue_label`
 
@@ -81,7 +84,7 @@ Documentation & Collaboration: `list_documents`, `get_document`, `search_documen
 
 ## Troubleshooting
 
-- Authentication: Clear browser cookies, re-run OAuth, verify workspace permissions, ensure API access is enabled.
+- Authentication: Only an explicit authentication or disconnected-account error warrants reconnecting the affected app or logging in to the affected standalone server. Keep the two connection paths separate.
 - Tool Calling Errors: Confirm the model supports multiple tool calls, provide all required fields, and split complex requests.
-- Missing Data: Refresh token, verify workspace access, check for archived projects, and confirm correct team selection.
+- Missing Data: Verify workspace access, check for archived projects, and confirm correct team selection. Missing results alone do not imply expired credentials.
 - Performance: Remember Linear API rate limits; batch bulk operations, use specific filters, or cache frequent queries.
