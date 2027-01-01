@@ -21,6 +21,12 @@ per-tool notes), read `~/.codex/MANIFEST.md`. Provenance pointer: `~/.codex/ORIG
 - If invocation fails, say which skill or agent failed and continue with the best fallback.
 - User-level discovery lives at `$HOME/.agents/skills`, which is a symlink to `~/.codex/skills`.
 
+## Connected Apps
+
+- Reuse apps and plugins already configured in the Codex app. Discover their tools before checking standalone CLI MCP configuration; these are separate connection paths.
+- Missing CLI MCP entries, empty MCP resource lists, deferred tools, and new sessions do not establish that an app is disconnected. Try a relevant read-only app tool first.
+- Ask to reconnect only after an explicit authentication or disconnected-account error from that app. Handle permissions, invalid inputs, missing data, and transient failures without restarting OAuth setup.
+
 ## On-Demand References
 
 - Knowledge capture and handoff flow: `.codex/prompts/curate.md`, `.codex/prompts/promote.md`, `.codex/prompts/handoff.md`
