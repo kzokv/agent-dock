@@ -3,4 +3,4 @@ interface:
   short_description: "Manage Linear issues in Codex"
   icon_small: "./assets/linear-small.svg"
   icon_large: "./assets/linear.png"
-  default_prompt: "Use Linear context to triage or update relevant issues for this task, with clear next actions."
+  default_prompt: "Use the Linear plugin tools to triage or update relevant issues. Prefer mcp__codex_apps__linear_ tools excluding linear_mcp_; do not call the separate Linear MCP connector when the Linear plugin is available."
